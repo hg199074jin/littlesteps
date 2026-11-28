@@ -1,0 +1,28 @@
+{
+  "name": "小小成长 LittleSteps",
+  "short_name": "小小成长",
+  "description": "家庭早教与成长记录：今天玩什么、怎么做、说什么、等待什么。数据保存在本机。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7E9",
+  "theme_color": "#193D33",
+  "categories": ["lifestyle", "education", "health"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

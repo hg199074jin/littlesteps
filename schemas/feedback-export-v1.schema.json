@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://littlesteps.local/schema/feedback-export-v1.schema.json",
+  "title": "LittleSteps 去标识观察导出 feedback-export-v1",
+  "description": "由 littlesteps/domain.py 的 build_report() 生成的近 7 天或近 30 天报告导出格式，用于人工复制到 ChatGPT 的桥接（见 prompts/chatgpt-plan.md）。这是“导出文件”的结构约定，不是HTTP接口：应用当前不向任何外部服务发送数据，也没有配置任何AI供应商。导出在结构上就是脱敏的：不含照护者姓名、member_id、自由文本备注、原始日期与时间戳、健康旗标、出生日期和原始问卷，这些字段在生成时即被剔除。summary.observations 逐条对应 build_report() 实际产出的字段。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "days", "markdown", "summary"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "必须为整数 1。"
+    },
+    "days": {
+      "enum": [7, 30],
+      "description": "报告窗口，只支持近 7 天或近 30 天。"
+    },
+    "markdown": {
+      "type": "string",
+      "description": "给用户预览和给 ChatGPT 的 Markdown 草稿：已记录的事实清单加提示词，同样经过脱敏。"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observations", "findings", "focus", "referral", "insufficient"],
+      "properties": {
+        "observations": {
+          "type": "array",
+          "description": "去标识的观察条目，可逐条追溯原始记录 ID。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "activity_id", "level", "outcome", "behaviors", "help", "interest", "mood", "retry", "relative_day"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "description": "原始反馈记录 ID，仅限字母、数字、下划线和连字符。"
+              },
+              "activity_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "outcome": {
+                "enum": ["skipped", "not_interested", "refused", "attempted", "helped", "independent", "stopped"],
+                "description": "发生了什么；没做、不感兴趣、拒绝、尝试未成功、帮助后完成、自主完成、中途停止彼此独立，不合并。"
+              },
+              "behaviors": {
+                "type": "array",
+                "maxItems": 24,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "help": {
+                "enum": ["none", "verbal", "gesture", "physical"]
+              },
+              "interest": {
+                "enum": ["unknown", "low", "medium", "high"]
+              },
+              "mood": {
+                "enum": ["unknown", "calm", "happy", "tired", "upset"]
+              },
+              "retry": {
+                "enum": ["unknown", "yes", "no"]
+              },
+              "relative_day": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "距报告生成日的天数，0 表示今天。导出只保留相对天数，不保留具体日期。"
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "值得关注的行为（规则生成，不含诊断）。"
+        },
+        "focus": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "当前重点活动与规则理由。"
+        },
+        "referral": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "专业评估提醒；不包含可识别身份的信息。"
+        },
+        "insufficient": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "信息不充分的说明。"
+        },
+        "proposal": {
+          "description": "规则生成的计划调整建议，结构同 schemas/plan-v1.schema.json；没有可建议调整时为 null。导入前仍需用户预览、删减和确认。",
+          "anyOf": [
+            {
+              "$ref": "plan-v1.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema_version": 1,
+      "days": 7,
+      "markdown": "# LittleSteps 近 7 天去标识观察草稿\n月龄范围：12–18\n\n## 已记录的事实\n- `fb-synth-0001`｜1 天前｜stacking-cups｜第 1 级｜attempted｜tap｜帮助 gesture\n\n## 给 ChatGPT 的提示\n请只根据上面的事实提出下一次家长可以尝试的玩法，区分观察事实和推断。",
+      "summary": {
+        "observations": [
+          {
+            "id": "fb-synth-0001",
+            "activity_id": "stacking-cups",
+            "level": 1,
+            "outcome": "attempted",
+            "behaviors": ["tap"],
+            "help": "gesture",
+            "interest": "medium",
+            "mood": "calm",
+            "retry": "unknown",
+            "relative_day": 1
+          }
+        ],
+        "findings": ["叠叠杯：尝试未成功。敲杯子也是探索。下次先模仿宝宝敲一敲。"],
+        "focus": ["叠叠杯：敲杯子也是探索。"],
+        "referral": [],
+        "insufficient": ["记录数量有限，继续观察不同情境中的反应。"],
+        "proposal": {
+          "schema_version": 1,
+          "changes": [
+            {
+              "activity_id": "stacking-cups",
+              "level": 1,
+              "evidence_ids": ["fb-synth-0001"]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "x-littlesteps": {
+    "version": 1,
+    "status": "已按当前实现固定",
+    "source": "littlesteps/domain.py: build_report()",
+    "redaction_by_design": [
+      "剔除：caregiver、member_id、note（自由文本）、date、created_at、flags（健康旗标）、出生日期、_original 原始问卷。",
+      "markdown 中只出现记录 ID、相对天数、活动 ID、难度、结果、行为与帮助程度。",
+      "测试证据：tests/test_domain.py::test_report_excludes_identity_and_free_text_and_includes_evidence。"
+    ],
+    "not_an_api": "本格式是导出文件结构。应用不调用任何外部接口；ChatGPT 协同由用户手动复制粘贴完成。另一种结构——包含全部原始字段（照护者、备注、时间戳、健康旗标）的完整备份——由 littlesteps/store.py 的 export_data() 产出（{version, schema_version, exported_at, profile, feedback, plans, active_plan}），属于敏感数据，只存于 Git 之外的私有目录，不在本 schema 范围内；其恢复校验见 docs/DATA.md §7。"
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-labelledby="icon-title">
+  <title id="icon-title">小小成长：一株正在发芽的小苗</title>
+  <rect x="4" y="4" width="184" height="184" rx="40" fill="#193D33"/>
+  <circle cx="132" cy="56" r="20" fill="#DDE8AF" opacity="0.85"/>
+  <path d="M96 138V78" stroke="#FBF7E9" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M96 96c-16-4-28-16-30-32 18-2 30 10 30 32z" fill="#DDE8AF"/>
+  <path d="M96 112c16-4 28-16 30-32-18-2-30 10-30 32z" fill="#FBF7E9"/>
+  <path d="M52 150h88" stroke="#FBF7E9" stroke-width="9" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="70" cy="126" r="7" fill="#DDE8AF"/>
+  <circle cx="122" cy="132" r="7" fill="#FBF7E9" opacity="0.8"/>
+</svg>

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://littlesteps.local/schema/plan-v1.schema.json",
+  "title": "LittleSteps 计划调整包 plan-v1",
+  "description": "家庭确认生效的今日计划调整包。对应 littlesteps/domain.py 的 preview_plan() 与 validate_historical_changes() 输入契约：只能是 schema_version 1，changes 每项只有 activity_id、level、evidence_ids 三个字段，没有自由文本字段，导入文本中的指令或代码永远不会被执行。本文件只描述结构；语义校验（活动存在、难度当前适用、证据真实且属于同一活动、不超过规则建议难度）由服务端规则完成，见 docs/INTEROP.md。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "changes"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "必须为整数 1。"
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 7,
+      "description": "一次 1 到 7 项调整；同一活动不能重复出现（服务端校验）。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["activity_id", "level", "evidence_ids"],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "活动目录中的稳定 ID，例如 stacking-cups。"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "目标难度编号；0 为最保守的成人引领玩法。"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "uniqueItems": true,
+            "description": "引用的观察记录 ID，必须是非空、不重复的真实记录（服务端校验存在性与归属）。",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema_version": 1,
+      "changes": [
+        {
+          "activity_id": "stacking-cups",
+          "level": 1,
+          "evidence_ids": ["fb-synth-0001", "fb-synth-0002"]
+        }
+      ]
+    }
+  ],
+  "x-littlesteps": {
+    "version": 1,
+    "status": "已按当前实现固定",
+    "source": "littlesteps/domain.py: preview_plan / validate_historical_changes / revalidate_rollback",
+    "semantic_rules": [
+      "activity_id 必须存在于 knowledge/activities-a.json 与 activities-b.json 合并后的目录，且一次预览内不重复。",
+      "level 必须是该活动当前月龄、安全门与前置能力下适用的难度。",
+      "evidence_ids 必须全部是近 30 天内真实存在的记录，且全部属于被调整的同一活动；不能全部是“没做”。",
+      "调高难度时：需要已经尝试过该级，或有至少两天、三次自主完成前一级的证据；且不得超过当前规则建议的难度。",
+      "升级难度属于破坏性兼容变更，将发布 schema_version 2 而不是修改本文件。"
+    ]
+  }
+}

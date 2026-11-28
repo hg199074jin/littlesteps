@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#193D33">
+<meta name="color-scheme" content="light">
+<meta name="description" content="小小成长 LittleSteps：家庭早教与成长记录，今天玩什么、怎么做、说什么、等待什么。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'">
+<title>小小成长 LittleSteps</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip-link" href="#view">跳到主要内容</a>
+
+<div class="banner banner--offline" id="offline-banner" role="status" hidden>
+  <span class="banner__text" id="offline-text">当前离线，只显示已缓存的界面。新的记录需要在恢复网络后保存。</span>
+  <button class="banner__action" id="offline-retry" type="button">重新加载</button>
+</div>
+
+<header class="topbar">
+  <div class="topbar__main">
+    <h1 class="topbar__title" id="topbar-title">小小成长</h1>
+    <p class="topbar__sub" id="topbar-sub">今天玩什么、怎么做</p>
+  </div>
+  <div class="topbar__side" id="topbar-side"></div>
+</header>
+
+<main class="view" id="view" tabindex="-1">
+  <noscript>
+    <div class="card card--warn">
+      <h2 class="card__title">需要启用 JavaScript</h2>
+      <p class="card__body">小小成长的全部逻辑都在本机运行，不连接外部服务。请在浏览器设置中允许本站点的 JavaScript。</p>
+    </div>
+  </noscript>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="主导航">
+  <a class="tabbar__item" href="#/today" data-route="today">
+    <span class="tabbar__label">今天</span>
+  </a>
+  <a class="tabbar__item" href="#/games" data-route="games">
+    <span class="tabbar__label">游戏</span>
+  </a>
+  <a class="tabbar__item" href="#/records" data-route="records">
+    <span class="tabbar__label">记录</span>
+  </a>
+  <a class="tabbar__item" href="#/growth" data-route="growth">
+    <span class="tabbar__label">成长</span>
+  </a>
+  <a class="tabbar__item" href="#/family" data-route="family">
+    <span class="tabbar__label">家庭</span>
+  </a>
+</nav>
+
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
