@@ -696,9 +696,11 @@
       });
     }
 
+    // The family form never edits raw observations/conflicts. When they are
+    // absent from the input, leave the keys out so the server's merge keeps
+    // the imported values (sending [] would silently wipe them).
     ['observations', 'conflicts'].forEach(function (field) {
       if (raw[field] === undefined || raw[field] === null) {
-        profile[field] = [];
         return;
       }
       if (!Array.isArray(raw[field])) {

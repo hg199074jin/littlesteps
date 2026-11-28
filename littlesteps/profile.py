@@ -171,6 +171,10 @@ def normalize_profile(payload, *, existing=None):
             merged["abilities"] = {k: v for k, v in merged_abilities.items() if v is not None}
         elif value == "[object Object]" and isinstance(merged.get(key), (dict, list)):
             continue
+        elif key in ("observations", "conflicts") and value == [] and merged.get(key):
+            # Form updates cannot wipe imported raw observations/conflicts;
+            # replacing them requires a fresh profile import.
+            continue
         else:
             merged[key] = value
     return merged

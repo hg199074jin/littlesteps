@@ -50,6 +50,16 @@ class ProfileTests(unittest.TestCase):
         edited = domain.normalize_profile({"interests": ["翻页"]}, existing=profile)
         self.assertEqual(domain.validate_backup_profile(edited)["_original"], source)
         self.assertEqual(edited["observations"], source["observations"])
+        # A full family-form save (which may carry empty observations/conflicts)
+        # must never wipe the imported raw observations or conflicts.
+        form_save = domain.normalize_profile(
+            {"interests": ["翻页"], "observations": [], "conflicts": [], "abilities": {}}, existing=profile
+        )
+        self.assertEqual(form_save["observations"], source["observations"])
+        self.assertEqual(form_save["conflicts"], source["uncertainties"])
+        # An explicit non-empty replacement is still allowed.
+        replaced = domain.normalize_profile({"conflicts": ["新的待核实项"]}, existing=profile)
+        self.assertEqual(replaced["conflicts"], ["新的待核实项"])
 
     def test_short_month_anniversary_is_clamped_to_last_day(self):
         profile = {"birth_date": "2023-01-31"}

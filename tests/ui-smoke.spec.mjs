@@ -640,6 +640,11 @@ check('profileSubmitPayload converts form strings to API numbers and booleans', 
   assert(typeof structured.routine === 'object' && structured.routine.wake === '7:30', 'structured routine corrupted');
   assert(!JSON.stringify(structured).includes('[object Object]'), 'must never emit [object Object]');
   assert(Core.fn.validateProfileImport(structured).ok, 'structured profile payload must validate');
+  // A family-form save must not carry empty observations/conflicts: the server
+  // merge would otherwise wipe the imported raw observations.
+  const formProfile = Core.fn.validateProfileImport(Core.fn.profileSubmitPayload({ birth_date: '2025-06-01' })).profile;
+  assert(!('observations' in formProfile) && !('conflicts' in formProfile), 'form save must omit observations/conflicts');
+  assert(Core.fn.validateProfileImport({ observations: [{ id: 'obs-1', text: '合成观察' }], conflicts: [{ id: 'c-1', text: '合成待核实' }] }).profile.observations.length === 1, 'explicit observations must still be accepted');
   assert(Core.fn.profileSubmitPayload(null).mode_minutes.day === null, 'empty draft must not throw');
   assert(Core.fn.profileSubmitPayload({}).permissions.standing === null, 'missing permissions must default to null');
   // the exact regression: a draft full of strings must still validate
